@@ -1,11 +1,11 @@
 # Requirements: Individual Order, Login to Confirmation (end-to-end flow)
 
-Jira: TBD (Epic and Stories created in Step 3)
+Jira: CAC-1
 
 Kind: end-to-end flow spec (QA). It composes six feature specs into one user journey and
 adds the cross-step rules a tester checks end to end. It adds no new product behavior.
 
-> Status: Draft v0.2 · Owner: QA (C2 assessment, Use case 1)
+> Status: Draft v0.3 · tickets created 2026-12-09 · Owner: QA (C2 assessment, Use case 1)
 > v0.2 applies the agent review of 2026-12-09 (findings R1 to R26).
 > Source specs: 004 login-session, 006 restaurant-browsing-menus, 005 cart,
 > 003 allowance-expense-code-engine, 019 checkout, 020 order-confirmation.
@@ -45,7 +45,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
 
 ## Behavior & Business Rules
 
-### S1 Log in
+### S1 Log in (CAC-3)
 
 - **FR-001 — Email first.** The login screen checks the email format before anything is sent;
   a malformed email shows "Please enter a valid email address" and sends no request.
@@ -58,7 +58,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
   to that page after signing in; otherwise they land on home. If the sign-in reloads the page,
   only the page's path is restored, not its query. (004 FR-016)
 
-### S2 Browse a restaurant and its menu
+### S2 Browse a restaurant and its menu (CAC-2)
 
 - **FR-004 — Order time is checked on open.** Opening a restaurant from its card checks the
   order time first. Valid: the menu opens. Invalid: a dialog shows the server's header and
@@ -69,7 +69,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
   failed load shows "Error retrieving the requested restaurant" on the page, not a blank
   menu. (006 FR-050, FR-050b)
 
-### S3 Item options and cart
+### S3 Item options and cart (CAC-5)
 
 - **FR-006 — Required options.** An item cannot be added while a required option group is
   unanswered; the window flags the missing groups, shows how many remain and scrolls to the
@@ -89,7 +89,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
 - **FR-036 — Tip default.** Adding to an empty cart applies the default tip: the expense type's
   `default_tip`, else the company's default. (005 FR-003)
 
-### S4 Allowance, expense code and card
+### S4 Allowance, expense code and card (CAC-4)
 
 - **FR-011 — Expense type.** Checkout lists the expense types available to the user and
   pre-selects one by a single rule: start from the types matching the order's expense-type
@@ -130,7 +130,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
   the expense code, honor code and allowance amounts, and reprices; the user can switch back.
   (019 FR-044, 003 FR-023)
 
-### S5 Checkout and placing the order
+### S5 Checkout and placing the order (CAC-6)
 
 - **FR-028 — Restaurant open on entry.** Opening checkout checks the restaurant is open; if
   not, it shows the server's message, or "Oh no! The restaurant is not available." (019 FR-014)
@@ -194,7 +194,7 @@ Use test accounts and MSW fixtures only. No real customer data in tests, tickets
   lines marked "Unavailable". The "Delivery quote has expired" branch cannot occur in Cantina
   and is not tested (019 deviations D-7). (019 FR-085)
 
-### S6 Order confirmation
+### S6 Order confirmation (CAC-7)
 
 - **FR-024 — Confirmation content.** Each item shows as "{quantity}x {item name}" with options
   and price, then the money rows: Subtotal, Tip, Delivery fee, Service fees, **Taxes**,
@@ -402,23 +402,6 @@ with **no card fee** for B4, or add the card fee to the expected charge.
 - **AC-044** (FR-027) WHEN the user reloads the confirmation page, THE SYSTEM SHALL send them to
   home.
 
-### End-to-end journeys (Given / When / Then)
-
-- **AC-045 Happy path, allowance covers all (P1).** Given a signed-out employee with a $25
-  allowance, When they sign in, open a restaurant, and build a cart whose **Grand Total**
-  (items, fees, tax and tip) is $20.00, and place the order, Then the confirmation shows the
-  items and Total out-of-pocket $0.00, and the cart is empty.
-- **AC-046 Overage with card (P1).** Given the same user, When the Grand Total is above $25,
-  they choose a saved card and accept any card-acknowledgement dialog, Then the order places and
-  the confirmation shows "<brand> ••••<last 4> (overage)" and the out-of-pocket amount.
-- **AC-047 Expense code (P2).** Given a user whose type requires a code, When they place an
-  order with a verified valid code, Then it succeeds; and with an invalid code, Then it is
-  blocked with "Invalid expense code. Please try again".
-- **AC-048 Personal expense (P3).** Given any employee, When they choose Personal and pay by
-  card, Then Allowance applied is $0.00 and Out-of-pocket equals Grand Total.
-- **AC-049 Company pays tax (P4).** Given a company that pays tax, When the order is placed,
-  Then checkout shows Tax $0.00 and the confirmation shows Taxes 0 with "*Sales tax is covered
-  by your company".
 
 ## Traceability
 
@@ -431,19 +414,4 @@ with **no card fee** for B4, or add the card fee to the expected charge.
 | FR-020 to FR-023, FR-028 to FR-035, FR-038 | 019 FR-014, FR-017, FR-028, FR-065, FR-066, FR-070, FR-074, FR-080, FR-081, FR-085, FR-112, FR-114, FR-115, FR-125 |
 | FR-024 to FR-027 | 020 FR-003, FR-010, FR-011, FR-030 to FR-032, FR-038; deviations D-7, D-13 |
 
-## Out of Scope
 
-- Group orders, catering and Passport (their own flows: 023, 024/025, 017).
-- Login by Google, SAML or one-time link (004 FR-013 to FR-015); password login only.
-- Meal sharers (splitting one order across several people), 003 FR-030 to FR-032.
-- Adding a new card (019 FR-053), credits and discounts (005 FR-023); saved cards only.
-- Order tracking after confirmation (spec 010).
-
-## Open Questions
-
-1. Which MSW fixtures give P2 (code required), P3 and P4 (company pays tax), a no-card-fee
-   card for B4, and a restaurant near closing for AC-052 and AC-053? New fixtures may be needed.
-2. Closed: the expense-code messages are the built strings in FR-021 (review R7).
-3. Does AC-035 need the dev backend to prove only one order is created?
-4. For the dev-backend run, use the team test restaurant "Deepti GO DS Rest - OloDispatch
-   street food- Nomad" (id 1). Which test account has an allowance set up for it?
