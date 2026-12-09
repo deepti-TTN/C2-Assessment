@@ -7,7 +7,6 @@ QA spec-driven development deliverables for the Sharebite Cantina rewrite (behav
 | Path | Description |
 | --- | --- |
 | `qa-demo/specs/individual-order-flow/requirements.md` | End-to-end flow: login through order confirmation (Use case 1) |
-| `qa-demo/specs/order-history/requirements.md` | Order history feature requirements |
 
 ## Conventions
 
